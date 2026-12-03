@@ -93,3 +93,15 @@ Submit the job using:
 ```{bash}
 # sbatch run_gtdbtk.sh
 ```
+
+Check that it produced a summary of its classifications:
+
+```{bash}
+# ls -l out/gtdbtk.bac120.summary.tsv
+```
+
+Copy the summary into the gtdbtk folder:
+
+```{bash}
+# cp out/gtdbtk.bac120.summary.tsv .
+```
