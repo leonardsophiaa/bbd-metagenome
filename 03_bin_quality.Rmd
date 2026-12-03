@@ -1,13 +1,13 @@
 ---
 title: "BBD Metagenome: Bin Quality"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
   github_document:
     html_preview: false
 ---
 
-```{r setup, include=FALSE}
+```{bash}
 knitr::opts_chunk$set(echo = TRUE)
 # Bash chunks are a record of commands you ran in the Terminal. Knitting shows
 # them but doesn't run them again.
@@ -21,18 +21,18 @@ Completeness and contamination of each bin, estimated with CheckM, and selection
 
 [Did not have time for steps 2-4, so I am linking the pre-made results!!]{.underline}
 
-```{r}
+```{bash}
 # Pre-made assembly:
 # cd ~/bbd-metagenome/flye
-# ln -s /pvol/data/mg/bbd/flye/bbd
+# ln -s /pvol/data/mg/bbd/flye/bbd . 
 
 # Pre-made bins:
 # cd ~/bbd-metagenome/metabat
-# ln -s /pvol/data/mg/bbd/metabat/bins_bbd
+# ln -s /pvol/data/mg/bbd/metabat/bins_bbd . 
 
 # Copying pre-made checkm results:
 # cd ~/bbd-metagenome/checkm
-# cp /pvol/data/mg/bbd/checkm/checkm_results_bbd.txt
+# cp /pvol/data/mg/bbd/checkm/checkm_results_bbd.txt . 
 
 # Verifying it worked: 
 # ls ~/bbd-metagenome/flye
@@ -43,7 +43,7 @@ Completeness and contamination of each bin, estimated with CheckM, and selection
 
 **To begin,** change directory to `checkm/` folder
 
-```{r}
+```{bash}
 # cd ~/bbd-metagenome/checkm
 ```
 
@@ -51,7 +51,7 @@ Completeness and contamination of each bin, estimated with CheckM, and selection
 
 *Example code to do this:*
 
-```{r}
+```{bash}
 # head checkm_results_bbd.txt 
 
 # To view more lines- 
@@ -68,18 +68,18 @@ To focus on bins with a completeness greater than 15%:
 
 *We use awk to extract the bin IDS- this command should just print the lines where the 13th column has a greater value than 15.*
 
-```{r}
+```{bash}
 # cat checkm_results_bbd.txt | awk '$13>15'
 ```
 
 We just want the bin ID, not the entire line (for bins), so:
 
-```{r}
+```{bash}
 # cat checkm_results_bbd.txt | awk '$13>15{print $1}'
 ```
 
 Then, we want to send this output to a file so that it can be used in the following step:
 
-```{r}
+```{bash}
 # cat checkm_results_bbd.txt | awk '$13>15{print $1}' > bbd_topbins.txt
 ```
