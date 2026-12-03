@@ -1,6 +1,6 @@
 ---
 title: "BBD Metagenome: Metabolic Pathways"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
   github_document:
@@ -17,9 +17,104 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
-
 Metabolic pathways inferred from the Prokka annotations with MinPath. Commands for this step were run in `minpath/`.
+
+# Step 8: Infer Metabolic Pathways
+
+We will be refering to the general model of BBD developed by Sato et al: <http://dx.doi.org/10.1038/srep40455>
+
+From this, it is expected that the cyanobacteria should be the main organism capable of photosynthesis and some organisms should be capable of sulfate reduction. Supposedly, it should be Desulfovibrio, however there may be other capable species since the assembled bins for Desulfovibrio are rather incomplete, so we might not be able to find sulfate-reducing enzymes in the group.
+
+**First,** we will change into the minpath folder to store the minpath results:
+
+*This tool is used to take functional information for individual genes and infer the presence of broader biological pathways (involving multiple genes and steps), This will be run on each of the genomes (bins) in our analysis. Minpath will look at all of the annotated genes in the data and infer the minimal set of biological pathways that can explain the presence of all the genes.*
+
+```{bash}
+# cd ~/bbd-metagenome/minpath
+```
+
+Inputs for minpath will be prepared for each bin based on the prokka .tsv file.
+
+**Next,** we will look at the .tsv file for a single bin:
+
+```{bash}
+# head ../prokka/metabat.5/metabat.5.tsv
+```
+
+*Nine genes should display. Many will be missing annotations (called hypothetical protein), but some will have a gene name (i.e., manA), an EC (Enzyme Commission) number (i.e., 5.3.1.8), a COG (Clusters of Orthologous GEnes) id (i.e., COG1482), and a protein name (i.e., Mannose-6-phosphate isomerase ManA).*
+
+For input to minpath, we only want to keep a unique ID for each gene (column 1) and its EC number (column 5).
+
+**To do this,** we transform the tsv using awk:
+
+```{bash}
+# head ../prokka/metabat.5/metabat.5.tsv | awk -F '\t' '{print $1,$5}'
+```
+
+*Here, we used -F '\\t' to tell awk that the input is tab separated.*
+
+We also want to filter the output to only include lines with an EC number:
+
+```{bash}
+# head ../prokka/metabat.5/metabat.5.tsv | awk -F '\t' '$5{print $1,$5}'
+```
+
+**Next,** we need to ensure that the output is tab separated and remove the header line:
+
+```{bash}
+# head ../prokka/metabat.5/metabat.5.tsv | awk -F '\t' '$5{OFS="\t";print $1,$5}' | grep -v '^locus'
+```
+
+*This only processes the first 10 lines.*
+
+**Then,** we change head to cat to include all genes:
+
+```{bash}
+# cat ../prokka/metabat.5/metabat.5.tsv | awk -F '\t' '$5{OFS="\t";print $1,$5}' | grep -v '^locus'
+```
+
+**Finally,** we send the output to a file so that it can be used as input to minpath:
+
+```{bash}
+# cat ../prokka/metabat.5/metabat.5.tsv | awk -F '\t' '$5{OFS="\t";print $1,$5}' | grep -v '^locus' > metabat.5.ec
+```
+
+**Next,** run the minpath on this file:
+
+```{bash}
+# minpath -ec metabat.5.ec -report metabat.5.ec.report -details metabat.5.ec.details
+```
+
+Look at the top few lines of output:
+
+```{bash}
+# head metabat.5.ec.report 
+```
+
+*Example line:*
+
+```         
+path PWY-7321 any n/a  naive 1  minpath 1  fam0  4  fam-found  2  name  ecdysteroid metabolism (arthropods)
+```
+
+*Important parts to understand:*
+
+- **PWY-7321:** is a pathway identifier in the metacyc database
+
+  - This can be used to look up the full pathway
+
+  - Example: [PWY-7321](https://biocyc.org/META/NEW-IMAGE?type=PATHWAY&object=PWY-7321)
+
+- **naive 1:** means there is at least one gene from this pathway that was found
+
+  - Simply calling a pathway present whenever one of its genes is found is the “naive” approach
+
+- **minpath 1:** means that minpath kept this pathway in its minimal set of pathways
+
+  - If this says minpath 0 then minpath decided that the genes found are better explained by other pathways, so the evidence for this one is weak
+
+- **fam0** **4:** means that four gene families are involved in this pathway
+
+- **fam-found 2:** means that we found 2 gene families from the pathway in this genome
+
+- **name ecdysteroid metabolism (arthropods):** is a name for the pathway
