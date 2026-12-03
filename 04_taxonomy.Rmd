@@ -71,7 +71,7 @@ We will need to run it by creating a slurm job script.
 
 *Name the file run_gtdbtk.sh*
 
-This code is then copied into this file:
+Then, copy this code into the file:
 
 ```{bash}
 #!/bin/bash
@@ -86,4 +86,10 @@ alias gtdbtk='apptainer run -B /pvol:/pvol,/pvol/data/mg/gtdbtkdata/release207_v
 gtdbtk classify_wf -x fa --cpus 2 --genome_dir genomes --out_dir out --skip_ani_screen
 
 echo "Finished gtdbtk in $(pwd) at $(date)"
+```
+
+Submit the job using:
+
+```{bash}
+# sbatch run_gtdbtk.sh
 ```
