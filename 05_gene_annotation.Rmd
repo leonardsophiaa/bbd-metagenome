@@ -62,7 +62,7 @@ Once ran, check for a folder called metabat.5:
 
 **Now,** we can run Prokka on all the metagenomes.
 
-To do this, we need a slurm script.
+**To do this,** we need a slurm script.
 
 Create a new blank tex file and save it in your Prokka directory, called- run_prokka.sh and copy this code into it:
 
@@ -81,4 +81,12 @@ Create a new blank tex file and save it in your Prokka directory, called- run_pr
 # done < ../checkm/bbd_topbins.txt
 
 # echo "Finished prokka in $(pwd) at $(date)"
+```
+
+**Afterwards,** submit the job:
+
+*Make sure you are in the correct directory before doing so.*
+
+```{bash}
+# sbatch run_prokka.sh
 ```
