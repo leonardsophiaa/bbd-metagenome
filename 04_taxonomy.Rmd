@@ -1,6 +1,6 @@
 ---
 title: "BBD Metagenome: Taxonomy"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
   github_document:
@@ -17,9 +17,73 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+--\>
 
 Taxonomic classification of the most complete bins with GTDB-Tk. Commands for this step were run in `gtdbtk/`.
+
+# Step 6: **Perform taxonomic classification with gtdbtk**
+
+**First,** we want to change the directory to our gtdbtk folder:
+
+```{bash}
+# cd ~/bbd-metagenome/gtdbtk
+```
+
+*There is a 'genomes' folder inside the gtdbtk folder where we will put a copy of each of the top bins identified in Step 5.*
+
+**Next,** we will iterate over our list of topbins.
+
+For each of the topbins we will copy a file corresponding to that bin into the 'genomes' folder. This will take multiple steps:
+
+**To begin,** we need to get the while loop working:
+
+*Here we use the echo \$bin to print the name of the bin.*
+
+```{bash}
+# while read bin;do echo $bin;done < ../checkm/bbd_topbins.txt
+```
+
+**Then**, we need to turn this bin name into a path specifying the fasta file for the bin- so for every bin we need to prepend the path to its folder (.../metabat/bins_bbd/) and then append the file extension .fa:
+
+```{bash}
+# while read bin;do echo "../metabat/bins_bbd/${bin}.fa";done < ../checkm/bbd_topbins.txt
+```
+
+**Next,** we perform the copy:
+
+```{bash}
+# while read bin;do cp "../metabat/bins_bbd/${bin}.fa" genomes;done < ../checkm/bbd_topbins.txt
+```
+
+*To check if that worked, ask to list the files within the genomes directory:*
+
+```{bash}
+# ls genomes
+```
+
+These bins form input for gtdbtk.
+
+**Now,** we can run the classificaiton workflow.
+
+We will need to run it by creating a slurm job script.
+
+**To do this we first,** create a blank shell script file and save it inside the gtdbtk directory.
+
+*Name the file run_gtdbtk.sh*
+
+This code is then copied into this file:
+
+```{bash}
+#!/bin/bash
+#SBATCH --time=120
+#SBATCH --cpus-per-task=2 --mem=56gb
+
+echo "Starting gtdbtk in $(pwd) at $(date)"
+
+shopt -s expand_aliases
+alias gtdbtk='apptainer run -B /pvol:/pvol,/pvol/data/mg/gtdbtkdata/release207_v2/:/refdata /pvol/data/sif/gtdbtk.sif'
+
+gtdbtk classify_wf -x fa --cpus 2 --genome_dir genomes --out_dir out --skip_ani_screen
+
+echo "Finished gtdbtk in $(pwd) at $(date)"
+```
