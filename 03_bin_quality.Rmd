@@ -17,9 +17,47 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
-
 Completeness and contamination of each bin, estimated with CheckM, and selection of the most complete bins for further analysis. Commands for this step were run in `checkm/`.
+
+**To begin,** change directory to `checkm/` folder
+
+```{r}
+# cd ~/bbd-metagenome/checkm
+```
+
+*Results from checkm analysis can be found in- checkm_results_bbd.txt.*
+
+*Example code to do this:*
+
+```{r}
+# head checkm_results_bbd.txt 
+
+# To view more lines- 
+# head -n 20 checkm_results_bbd.txt 
+```
+
+**Next,** we want to focus on the most complete bins.
+
+This is because they are more likely to contain the majority of useful information on function within the black band disease community.
+
+*For this we are using the checkm completeness to assess these factors- a more complete analysis could also look at the size of contigs within the bins and read their coverage- however we will not be doing that for this analysis.*
+
+To focus on bins with a completeness greater than 15%:
+
+*We use awk to extract the bin IDS- this command should just print the lines where the 13th column has a greater value than 15.*
+
+```{r}
+# cat checkm_results_bbd.txt | awk '$13>15'
+```
+
+We just want the bin ID, not the entire line (for bins), so:
+
+```{r}
+# cat checkm_results_bbd.txt | awk '$13>15{print $1}'
+```
+
+Then, we want to send this output to a file so that it can be used in the following step:
+
+```{r}
+# cat checkm_results_bbd.txt | awk '$13>15{print $1}' > bbd_topbins.txt
+```
