@@ -1,6 +1,6 @@
 ---
 title: "BBD Metagenome: Gene Annotation"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
   github_document:
@@ -17,9 +17,20 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+## **Step 7: Find and annotate genes with prokka**
 
 Gene prediction and annotation of the most complete bins with Prokka. Commands for this step were run in `prokka/`.
+
+**The goal:** use the BBD metagenome to improve our understanding of metabolic processes within the mat.
+
+*A crucial step to complete this is to identify the genes present within the genomes of bbd taxa- we'll be using the program Prokka to do this. Prokka will identify the gene sequences, while also using a range of methods to identify homologous genes with known functions.*
+
+***The idea behind this:** if two genes share a common ancestor, their functions are likely to be similar.*
+
+*This then allows Prokka to assign a putative name and function to some of the genes within the newly assembled metagenome bins.*
+
+**To begin,** we will change the folder for our prokka work:
+
+```{bash}
+cd ~/bbd-metagenome/prokka
+```
