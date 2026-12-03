@@ -19,42 +19,118 @@ knitr::opts_hooks$set(engine = function(options) {
 # Every step file has a chunk called setup, so allow the same label more than once
 options(knitr.duplicate.label = "allow")
 ```
+# Workshop 4 report:
 
-<!--
-This file joins all of the step files into one web page. Knit it to make
-index.html, a single file you can open in a browser or upload. Each step file
-is knitted again as part of this page, so knit each one on its own first and
-fix any errors there.
+## Processing Log
 
-If you add a step file, add a heading and a child chunk for it below.
--->
+### 1. Inspecting the Flye assembly information
 
-# Assembly
+Viewed the assembly information file to identify the available contig statistics and column headings.
 
-```{r, child = "01_assembly.Rmd"}
+```         
+head -5 bbd/assembly_info.txt
 ```
 
-# Binning
+### 2. Calculating overall assembly statistics
 
-```{r, child = "02_binning.Rmd"}
+Calculated the total number of contigs, total assembly length and length of the longest contig.
+
+```         
+awk 'NR>1 {sum+=$2; count++; if($2>max) max=$2} END {print "Number of contigs:", count; print "Total assembly length:", sum, "bp"; print "Longest contig:", max, "bp"}' bbd/assembly_info.txt
 ```
 
-# Bin quality
+### 3. Calculating the N50 statistic
 
-```{r, child = "03_bin_quality.Rmd"}
+Calculated the N50, representing the contig length at which at least 50% of the total assembly length is contained in contigs of that length or longer.
+
+```         
+awk 'NR>1 {print $2}' bbd/assembly_info.txt | sort -nr | awk '
+{lengths[NR]=$1; total+=$1}
+END {
+  half=total/2
+  sum=0
+  for(i=1;i<=NR;i++) {
+    sum+=lengths[i]
+    if(sum>=half) {
+      print "N50:", lengths[i], "bp"
+      exit
+    }
+  }
+}'
 ```
 
-# Taxonomy
+### 4. Calculating the L50 statistic
 
-```{r, child = "04_taxonomy.Rmd"}
+Calculated the minimum number of longest contigs required to account for at least 50% of the total assembly length.
+
+```         
+awk 'NR>1 {print $2}' bbd/assembly_info.txt | sort -nr | awk '
+{lengths[NR]=$1; total+=$1}
+END {
+  half=total/2
+  sum=0
+  for(i=1;i<=NR;i++) {
+    sum+=lengths[i]
+    if(sum>=half) {
+      print "L50:", i
+      exit
+    }
+  }
+}'
 ```
 
-# Gene annotation
+### 5. Counting contigs of at least 1,000 bp
 
-```{r, child = "05_gene_annotation.Rmd"}
+Counted the number of assembled contigs with a length equal to or greater than 1,000 base pairs.
+
+```         
+awk 'NR>1 && $2>=1000 {count++} END {print "Contigs >= 1000 bp:", count}' bbd/assembly_info.txt
 ```
 
-# Metabolic pathways
+### 6. Identifying circular contigs
 
-```{r, child = "06_metabolic_pathways.Rmd"}
+Counted the contigs identified as circular by Flye.
+
+```         
+awk 'NR>1 && $4=="Y" {count++} END {print "Circular contigs:", count+0}' bbd/assembly_info.txt
+```
+
+### 7. Identifying repetitive contigs
+
+Counted the contigs classified as repetitive by Flye.
+
+```         
+awk 'NR>1 && $5=="Y" {count++} END {print "Repetitive contigs:", count+0}' bbd/assembly_info.txt
+```
+
+### 8. Calculating mean contig coverage
+
+Calculated the average coverage across all assembled contigs.
+
+```         
+awk 'NR>1 {sum+=$3; count++} END {print "Mean contig coverage:", sum/count}' bbd/assembly_info.txt
+```
+
+### 9. Calculating median contig coverage
+
+Calculated the median coverage across all assembled contigs after sorting coverage values in ascending order.
+
+```         
+awk 'NR>1 {print $3}' bbd/assembly_info.txt | sort -n | awk '
+{values[NR]=$1}
+END {
+  if(NR%2==1)
+    median=values[(NR+1)/2]
+  else
+    median=(values[NR/2]+values[NR/2+1])/2
+  print "Median contig coverage:", median
+}'
+```
+
+### 10. Counting contigs with coverage of at least 10×
+
+Counted the number of contigs with an average sequencing coverage of 10× or greater.
+
+```         
+awk 'NR>1 && $3>=10 {count++} END {print "Contigs with coverage >=10x:", count+0}' bbd/assembly_info.txt
 ```
