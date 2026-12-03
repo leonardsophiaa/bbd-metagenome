@@ -45,7 +45,40 @@ Gene prediction and annotation of the most complete bins with Prokka. Commands f
 
 *This uses metabat.5.*
 
+*The -–cpus 2 option stops Prokka from using more than two CPUs.*
+
 ```{bash}
 # bin=metabat.5
 # prokka --cpus 2 --outdir $bin --prefix $bin  ../metabat/bins_bbd/${bin}.fa
+```
+
+Once ran, check for a folder called metabat.5:
+
+```{bash}
+# ls metabat.5
+```
+
+*The most important file we want is the metabat.5.tsv- this is a tab separated file with the name of each gene and its inferred name and functional information.*
+
+**Now,** we can run Prokka on all the metagenomes.
+
+To do this, we need a slurm script.
+
+Create a new blank tex file and save it in your Prokka directory, called- run_prokka.sh and copy this code into it:
+
+```{bash}
+#!/bin/bash
+#SBATCH --time=90
+#SBATCH --cpus-per-task=2 --mem=2gb
+
+# echo "Starting prokka in $(pwd) at $(date)"
+
+# shopt -s expand_aliases
+# alias prokka='apptainer run -B /pvol/:/pvol /pvol/data/sif/prokka.sif prokka'
+
+# while read bin;do 
+#  prokka --cpus 2 --outdir $bin --prefix $bin "../metabat/bins_bbd/${bin}.fa";
+# done < ../checkm/bbd_topbins.txt
+
+# echo "Finished prokka in $(pwd) at $(date)"
 ```
