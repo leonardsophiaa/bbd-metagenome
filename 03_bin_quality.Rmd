@@ -21,7 +21,7 @@ Completeness and contamination of each bin, estimated with CheckM, and selection
 
 [Did not have time for steps 2-4, so I am linking the pre-made results!!]{.underline}
 
-```{bash}
+```{r}
 # Pre-made assembly:
 # cd ~/bbd-metagenome/flye
 # ln -s /pvol/data/mg/bbd/flye/bbd . 
