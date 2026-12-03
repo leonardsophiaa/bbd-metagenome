@@ -7,10 +7,9 @@ output:
     html_preview: false
 ---
 
-```{bash}
+```{r}
 knitr::opts_chunk$set(echo = TRUE)
-# Bash chunks are a record of commands you ran in the Terminal. Knitting shows
-# them but doesn't run them again.
+
 knitr::opts_hooks$set(engine = function(options) {
   if (options$engine == "bash") options$eval <- FALSE
   options
@@ -21,7 +20,7 @@ Completeness and contamination of each bin, estimated with CheckM, and selection
 
 [Did not have time for steps 2-4, so I am linking the pre-made results!!]{.underline}
 
-```{r}
+```{bash}
 # Pre-made assembly:
 # cd ~/bbd-metagenome/flye
 # ln -s /pvol/data/mg/bbd/flye/bbd . 
