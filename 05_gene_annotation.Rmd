@@ -29,8 +29,23 @@ Gene prediction and annotation of the most complete bins with Prokka. Commands f
 
 *This then allows Prokka to assign a putative name and function to some of the genes within the newly assembled metagenome bins.*
 
-**To begin,** we will change the folder for our prokka work:
+**To begin,** we will change the folder for our Prokka work:
 
 ```{bash}
-cd ~/bbd-metagenome/prokka
+# cd ~/bbd-metagenome/prokka
+```
+
+**First,** we will run Prokka for a single bin. This will produce a lot of output.
+
+**Then,** we will pick a bin to test with. To check the list of bins made in step 5, run:
+
+```{bash}
+# cat ../checkm/bbd_topbins.txt
+```
+
+*This uses metabat.5.*
+
+```{bash}
+# bin=metabat.5
+# prokka --cpus 2 --outdir $bin --prefix $bin  ../metabat/bins_bbd/${bin}.fa
 ```
