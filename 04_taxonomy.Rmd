@@ -3,8 +3,10 @@ title: "BBD Metagenome: Taxonomy"
 author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
-  github_document:
-    html_preview: false
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
 ---
 
 ```{r setup, include=FALSE}
