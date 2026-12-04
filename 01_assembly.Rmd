@@ -17,9 +17,57 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+# Step 2: Assembly
 
 Assembly of the BBD nanopore reads with Flye. Commands for this step were run in `flye/`.
+
+**The goal:** perform this assembly.
+
+**First,** change directory into fye and make a symbolic link to the bbd read data:
+
+```{bash}
+# cd ~/bbd-metagenome/flye
+# ln -s /pvol/data/metagenome_assembly/bbd_0.1.fastq.gz .
+```
+
+**Next,** make a new shell script called run_flye_bbd.sh and save it in the flye directory:
+
+```{bash}
+#!/bin/bash
+#SBATCH --time=720
+#SBATCH --cpus-per-task=12 --mem=20gb
+
+# echo "Starting flye bbd in $(pwd) at $(date)"
+
+# flye --nano-hq bbd_0.1.fastq.gz --threads 12 --out-dir bbd --meta
+
+# echo "Finished flye bbd in $(pwd) at $(date)"
+```
+
+Submit the job:
+
+```{bash}
+# sbatch run_flye_bbd.sh
+```
+
+Note: to monitor job progress run:
+
+```{bash}
+# squeue
+```
+
+*Find your username. When yoru jub is running the ST column wil shown an R (for running). You will se a new slurm-XXX.out file appear in the flye directory.*
+
+**Next,** check that flye worked before moving on:
+
+```{bash}
+# sacct -j XXX --format=JobID,State,MaxRSS,Elapsed
+```
+
+*The State column should say completed. If it says something else (i.e., out of memory, timeout) ask for help or use the pre-made results.*
+
+You should also have a finished assembly.
+
+```{bash}
+# ls -l bbd/assembly.fasta
+```
