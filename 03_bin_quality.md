@@ -17,7 +17,7 @@ knitr::opts_hooks$set(engine = function(options) {
 
 Completeness and contamination of each bin, estimated with CheckM, and selection of the most complete bins for further analysis. Commands for this step were run in `checkm/`.
 
-<u>Did not have time for steps 2-4, so I am linking the pre-made results!!</u>
+<u>I did not have time for steps 2-4, so I am linking the pre-made results!!</u>
 
 ``` bash
 # Pre-made assembly:
