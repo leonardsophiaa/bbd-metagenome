@@ -19,11 +19,24 @@ knitr::opts_hooks$set(engine = function(options) {
 # Every step file has a chunk called setup, so allow the same label more than once
 options(knitr.duplicate.label = "allow")
 ```
-# Workshop 4 report:
+
+# The Metagenome of Black Band Disease
+
+## Background
+
+Black band disease (BBD) is a globally distributed coral disease characterised by a dark, cyanobacteria-dominated microbial mat that spreads across coral tissue, causing tissue degradation and mortality (Meyer et al., 2017; Sato et al., 2017). The microbial community is dominated by the filamentous cyanobacterium *Roseofilum reptotaenium*, alongside other bacterial groups including Bacteroidota, Proteobacteria and Firmicutes (Meyer et al., 2017). These microorganisms contribute to different metabolic processes, with cyanobacteria performing photosynthesis and carbon fixation, while heterotrophic bacteria participate in organic matter degradation. Sulfate-reducing bacteria, including members of the Desulfovibrionaceae, contribute to sulfide production, which can be toxic to coral tissue (Sato et al., 2017; Hung et al., 2026). Recent research has further demonstrated that microbial metabolic activity varies between day and night, highlighting the complexity of interactions within BBD lesions (Hung et al., 2026). Improved metagenome assembly enables more complete microbial genomes to be reconstructed, providing greater insight into the taxonomic diversity and potential metabolic functions of the microorganisms contributing to disease development (Meyer et al., 2017; Hung et al., 2026).
+
+## Results
+
+The provided Flye metagenome assembly contained 7,961 contigs, with a total assembly length of 67.2 Mb and an N50 of 13,163 bp. The longest contig was 4.71 Mb, and 229 contigs were identified as circular. The 14 selected bins were taxonomically classified using GTDB-Tk, with *Roseofilum reptotaenium_A* (metabat.26) and members of Cytophagales (contig_328) among the most complete genomes (97.56% and 97.62% completeness, respectively). Prokka annotated 18,744 genes across the bins, including 4,848 genes assigned EC numbers. MinPath predicted several potential metabolic pathways, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Additional pathway hits included tetrathionate reduction in metabat.40 and metabat.62, although these were incomplete.
+
+## Discussion
+
+The recovered microbial groups showed similarities to those reported by Sato et al. (2017), particularly the identification of *Roseofilum reptotaenium_A* (metabat.26), Cytophagales (contig_328) and Flavobacteriaceae (metabat.5 and metabat.35). The high completeness and low contamination of metabat.26 (97.56%; 0.67%) and contig_328 (97.62%; 1.64%) indicate successful recovery of these genomes, with quality comparable to several high-quality bins reported by Sato et al. (2017). However, some highly complete groups identified in their study, including Alphaproteobacteria and Gammaproteobacteria, were not clearly recovered among the selected bins here. Conversely, this analysis identified additional sulfur-associated groups, including Desulfobacterota and Desulfovibrionaceae. MinPath results further supported the metabolic importance of the cyanobacterial bin, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Although sulfur-associated taxa were identified, tetrathionate-reduction pathway hits were incomplete, and therefore do not confirm complete sulfur-reduction pathways. Overall, these findings highlight the microbial diversity and potential metabolic interactions within BBD, although genome recovery and pathway predictions do not demonstrate actual metabolic activity.
 
 ## Processing Log
 
-### 1. Inspecting the Flye assembly information
+### [1. Inspecting the Flye assembly information]{.underline}
 
 Viewed the assembly information file to identify the available contig statistics and column headings.
 
@@ -31,7 +44,7 @@ Viewed the assembly information file to identify the available contig statistics
 head -5 bbd/assembly_info.txt
 ```
 
-### 2. Calculating overall assembly statistics
+### [2. Calculating overall assembly statistics]{.underline}
 
 Calculated the total number of contigs, total assembly length and length of the longest contig.
 
@@ -39,7 +52,7 @@ Calculated the total number of contigs, total assembly length and length of the 
 awk 'NR>1 {sum+=$2; count++; if($2>max) max=$2} END {print "Number of contigs:", count; print "Total assembly length:", sum, "bp"; print "Longest contig:", max, "bp"}' bbd/assembly_info.txt
 ```
 
-### 3. Calculating the N50 statistic
+### [3. Calculating the N50 statistic]{.underline}
 
 Calculated the N50, representing the contig length at which at least 50% of the total assembly length is contained in contigs of that length or longer.
 
@@ -59,7 +72,7 @@ END {
 }'
 ```
 
-### 4. Calculating the L50 statistic
+### [4. Calculating the L50 statistic]{.underline}
 
 Calculated the minimum number of longest contigs required to account for at least 50% of the total assembly length.
 
@@ -79,7 +92,7 @@ END {
 }'
 ```
 
-### 5. Counting contigs of at least 1,000 bp
+### [5. Counting contigs of at least 1,000 bp]{.underline}
 
 Counted the number of assembled contigs with a length equal to or greater than 1,000 base pairs.
 
@@ -87,7 +100,7 @@ Counted the number of assembled contigs with a length equal to or greater than 1
 awk 'NR>1 && $2>=1000 {count++} END {print "Contigs >= 1000 bp:", count}' bbd/assembly_info.txt
 ```
 
-### 6. Identifying circular contigs
+### [6. Identifying circular contigs]{.underline}
 
 Counted the contigs identified as circular by Flye.
 
@@ -95,7 +108,7 @@ Counted the contigs identified as circular by Flye.
 awk 'NR>1 && $4=="Y" {count++} END {print "Circular contigs:", count+0}' bbd/assembly_info.txt
 ```
 
-### 7. Identifying repetitive contigs
+### [7. Identifying repetitive contigs]{.underline}
 
 Counted the contigs classified as repetitive by Flye.
 
@@ -103,7 +116,7 @@ Counted the contigs classified as repetitive by Flye.
 awk 'NR>1 && $5=="Y" {count++} END {print "Repetitive contigs:", count+0}' bbd/assembly_info.txt
 ```
 
-### 8. Calculating mean contig coverage
+### [8. Calculating mean contig coverage]{.underline}
 
 Calculated the average coverage across all assembled contigs.
 
@@ -111,7 +124,7 @@ Calculated the average coverage across all assembled contigs.
 awk 'NR>1 {sum+=$3; count++} END {print "Mean contig coverage:", sum/count}' bbd/assembly_info.txt
 ```
 
-### 9. Calculating median contig coverage
+### [9. Calculating median contig coverage]{.underline}
 
 Calculated the median coverage across all assembled contigs after sorting coverage values in ascending order.
 
@@ -127,10 +140,72 @@ END {
 }'
 ```
 
-### 10. Counting contigs with coverage of at least 10×
+### [10. Counting contigs with coverage of at least 10×]{.underline}
 
 Counted the number of contigs with an average sequencing coverage of 10× or greater.
 
 ```         
 awk 'NR>1 && $3>=10 {count++} END {print "Contigs with coverage >=10x:", count+0}' bbd/assembly_info.txt
 ```
+
+### [11. Selecting bins using CheckM quality estimates]{.underline}
+
+Used the provided CheckM results to select bins with greater than 15% estimated completeness for further analysis.
+
+```         
+cat checkm_results_bbd.txt | awk '$13>15{print $1}' > bbd_topbins.txt
+```
+
+### [12. Taxonomic classification using GTDB-Tk]{.underline}
+
+Submitted the GTDB-Tk classification workflow to assign taxonomy to the selected genome bins.
+
+```         
+sbatch run_gtdbtk.sh
+```
+
+### [13. Functional annotation using Prokka]{.underline}
+
+Submitted Prokka to annotate genes and identify predicted functional information across the selected bins.
+
+```         
+sbatch run_prokka.sh a
+```
+
+### [14. Counting annotated genes and EC numbers]{.underline}
+
+Calculated the total number of annotated genes and genes assigned Enzyme Commission (EC) numbers across the selected bins.
+
+```         
+awk -F '\t' 'FNR>1 {genes++} FNR>1 && $5!="" {ec++} END {print "Total genes:", genes; print "Genes with EC numbers:", ec}' */*.tsv
+```
+
+### [15. Preparing EC-number files for MinPath]{.underline}
+
+Extracted EC-number annotations from the Prokka output files to prepare input files for pathway prediction.
+
+```         
+while read bin;do
+  cat ../prokka/$bin/${bin}.tsv | awk -F '\t' '$5{printf("%s\t%s\n", $1,$5)}' | grep -v '^locus' > ${bin}.ec
+done < ../checkm/bbd_topbins.txt
+```
+
+### [16. Predicting metabolic pathways using MinPath]{.underline}
+
+Ran MinPath on the EC-number files to identify potential metabolic pathways within each selected bin.
+
+```         
+while read bin;do
+  minpath -ec ${bin}.ec -report ${bin}.ec.report -details ${bin}.ec.details
+done < ../checkm/bbd_topbins.txt
+```
+
+## References
+
+Hung, Julia Y, et al. “Microbial Metabolism and Disease Virulence Changes Across Day and Night in Coral Black Band Disease Lesions.” *Environmental Microbiology* [England], vol. 28, no. 2, Feb. 2026, p. e70219. *PubMed Central*, <https://doi.org/10.1111/1462-2920.70219.>
+
+Meyer, Julie L., et al. “Comparative Metagenomics of the Polymicrobial Black Band Disease of Corals.” *Frontiers in Microbiology*, vol. 8, Apr. 2017, <https://doi.org/10.3389/fmicb.2017.00618.>
+
+Meyer, Julie L, et al. “Microbiome Shifts and the Inhibition of Quorum Sensing by Black Band Disease Cyanobacteria.” *The ISME Journal*, vol. 10, no. 5, Oct. 2015, pp. 1204–16, <https://doi.org/10.1038/ismej.2015.184.>
+
+Sato, Yui, et al. “Unraveling the Microbial Processes of Black Band Disease in Corals Through Integrated Genomics.” *Scientific Reports*, vol. 7, no. 1, Jan. 2017, <https://doi.org/10.1038/srep40455.>
