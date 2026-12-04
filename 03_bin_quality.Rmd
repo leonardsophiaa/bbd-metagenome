@@ -16,6 +16,91 @@ knitr::opts_hooks$set(engine = function(options) {
 })
 ```
 
+# Step 4: Check Bin Quality with Checkm
+
+**The goal:** run checkm on the bins created by metabat.
+
+**First,** change directory to the checkm folder:
+
+```{bash}
+# cd ~/bbd-metagenome/checkm
+```
+
+**Next,** find the number of your largest contig in the bbd assembly. You will then manually add this contig because it typically isn't included in the bins from metabat.
+
+This command will display the lengths of all contigs sorted from shortest to longest:
+
+```{bash}
+# cat ../flye/bbd/assembly.fasta | bioawk -c fastx '{print length($seq),$name}' | sort -n
+```
+
+Once the longest contig is found, substitute its name instead of contig_XX in the code below:
+
+```{bash}
+# samtools faidx ../flye/bbd/assembly.fasta contig_XX > ../metabat/bins_bbd/contig_XX.fa
+# cp ../metabat/bins_bbd/*.fa bins_bbd/
+```
+
+*The first command saves the longest contig as a bin of its own (in the same folder as the metabat bins), so that all the later steps treat it just like the other bins.*
+
+*The second command copies all of the bins, including the longest contig, into the bins_bbd folder inside checkm.*
+
+**Next,** create a slurm script for the checkm run:
+
+*Your script should look like below and should be saved within the checkm directory as run_checkm_bbd.sh.*
+
+```{bash}
+#!/bin/bash
+#SBATCH --time=60
+#SBATCH --cpus-per-task=6 --mem=40gb
+
+# echo "Starting checkm in $(pwd) at $(date)"
+
+# shopt -s expand_aliases
+# alias checkm='apptainer run -B /pvol/:/pvol /pvol/data/sif/checkm.sif checkm'
+
+# checkm lineage_wf bins_bbd out -t 6 -x fa -f checkm_results_bbd.txt
+
+# echo "Finished checkm in $(pwd) at $(date)"
+```
+
+**Then,** submit your checkm job:
+
+```{bash}
+# sbatch run_checkm_bbd.sh
+```
+
+**Functional analysis:**
+
+- Functional analysis of the BBD metagenome aims to understand which microorganisms are present and what metabolic processes they may perform.
+
+- Metagenomic assembly bins represent reconstructed microbial genomes, which can provide insight into the species and strains within the BBD microbial community.
+
+- These genomes contain information about genes and potential biochemical pathways, helping researchers investigate microbial functions and interactions within BBD lesions.
+
+- Functional analysis uses taxonomic classification, gene annotation and metabolic pathway prediction to investigate microbial diversity and metabolic potential.
+
+- The analysis builds on the Flye assembly, MetaBAT binning and CheckM quality assessment.
+
+**If needed, follow these steps if analyses from 2-4 did not work:**
+
+Run these commands to link the prepared results into your project:
+
+```{bash}
+# cd ~/bbd-metagenome/flye
+# ln -s /pvol/data/mg/bbd/flye/bbd .
+
+# cd ../metabat
+# ln -s /pvol/data/mg/bbd/metabat/bins_bbd .
+
+# cd ../checkm
+# cp /pvol/data/mg/bbd/checkm/checkm_results_bbd.txt .
+
+# cd ..
+```
+
+*The checkm results are copied since its a small file that you may want to add to git. The pre-made bins already include the longest contig from the pre-made assembly (contig_328), so there is no need to add it yourself.*
+
 # Step 5: Bin Quality
 
 Completeness and contamination of each bin, estimated with CheckM, and selection of the most complete bins for further analysis. Commands for this step were run in `checkm/`.
