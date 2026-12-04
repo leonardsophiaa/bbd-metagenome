@@ -28,13 +28,19 @@ Black band disease (BBD) is a globally distributed coral disease characterised b
 
 ## Results
 
-The provided Flye metagenome assembly contained 7,961 contigs, with a total assembly length of 67.2 Mb and an N50 of 13,163 bp. The longest contig was 4.71 Mb, and 229 contigs were identified as circular. The 14 selected bins were taxonomically classified using GTDB-Tk, with *Roseofilum reptotaenium_A* (metabat.26) and members of Cytophagales (contig_328) among the most complete genomes (97.56% and 97.62% completeness, respectively). Prokka annotated 18,744 genes across the bins, including 4,848 genes assigned EC numbers. MinPath predicted several potential metabolic pathways, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Additional pathway hits included tetrathionate reduction in metabat.40 and metabat.62, although these were incomplete.
+The provided Flye metagenome assembly contained 7,961 contigs, with a total assembly length of 67.2 Mb and an N50 of 13,163 bp. The longest contig was 4.71 Mb, and 229 contigs were identified as circular. GTDB-Tk classified the 14 selected bins into several major bacterial groups, including Cyanobacteria, Bacteroidota, Desulfobacterota, Campylobacterota and Firmicutes_A. Among these, *Roseofilum reptotaenium_A* (metabat.26) and a member of Cytophagales (contig_328) had the highest completeness estimates, at 97.56% and 97.62%, respectively. The assembly's L50 of 672, alongside its N50, indicates a relatively fragmented assembly despite the presence of several substantially longer contigs.
+
+Prokka annotated 18,744 genes across the selected bins, including 4,848 genes assigned EC numbers. MinPath predicted several potential metabolic pathways, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Additional pathway hits included tetrathionate reduction in metabat.40 and metabat.62, although both contained only one of the three expected gene families.
 
 ## Discussion
 
-The recovered microbial groups showed similarities to those reported by Sato et al. (2017), particularly the identification of *Roseofilum reptotaenium_A* (metabat.26), Cytophagales (contig_328) and Flavobacteriaceae (metabat.5 and metabat.35). The high completeness and low contamination of metabat.26 (97.56%; 0.67%) and contig_328 (97.62%; 1.64%) indicate successful recovery of these genomes, with quality comparable to several high-quality bins reported by Sato et al. (2017). However, some highly complete groups identified in their study, including Alphaproteobacteria and Gammaproteobacteria, were not clearly recovered among the selected bins here. Conversely, this analysis identified additional sulfur-associated groups, including Desulfobacterota and Desulfovibrionaceae. MinPath results further supported the metabolic importance of the cyanobacterial bin, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Although sulfur-associated taxa were identified, tetrathionate-reduction pathway hits were incomplete, and therefore do not confirm complete sulfur-reduction pathways. Overall, these findings highlight the microbial diversity and potential metabolic interactions within BBD, although genome recovery and pathway predictions do not demonstrate actual metabolic activity.
+The recovered microbial groups showed similarities to those reported by Sato et al. (2017), particularly *Roseofilum reptotaenium_A* (metabat.26), Cytophagales (contig_328) and Flavobacteriaceae (metabat.5 and metabat.35). The high completeness and low contamination of metabat.26 (97.56%; 0.67%) and contig_328 (97.62%; 1.64%) indicate successful genome recovery. These values were comparable to those reported for related taxonomic groups by Sato et al. (2017), including their *Roseofilum*-associated cyanobacterial bin (99.33% completeness; 0.2% contamination). However, some highly complete groups identified in their study, including Alphaproteobacteria and Gammaproteobacteria, were not clearly recovered among the selected bins here. Conversely, this analysis identified additional sulfur-associated groups, including Desulfobacterota and Desulfovibrionaceae, which may contribute to sulfur cycling within BBD communities.
+
+MinPath results further supported the potential metabolic importance of the cyanobacterial bin, with metabat.26 containing all four expected gene families for photosynthesis light reactions. Although sulfur-associated taxa were identified, tetrathionate-reduction pathway hits in metabat.40 and metabat.62 were incomplete, providing insufficient evidence for complete pathways. Overall, these findings highlight the microbial diversity and potential metabolic interactions within BBD, although genome recovery and pathway predictions do not demonstrate actual metabolic activity.
 
 ## Processing Log
+
+The pre-computed Flye assembly information and CheckM results supplied for the workshop were used for downstream analysis. The following commands document the assessment, classification and functional annotation steps performed.
 
 ### [1. Inspecting the Flye assembly information]{.underline}
 
@@ -150,7 +156,7 @@ awk 'NR>1 && $3>=10 {count++} END {print "Contigs with coverage >=10x:", count+0
 
 ### [11. Selecting bins using CheckM quality estimates]{.underline}
 
-Used the provided CheckM results to select bins with greater than 15% estimated completeness for further analysis.
+Used the provided CheckM results to select genome bins with greater than 15% estimated completeness for downstream taxonomic and functional analysis.
 
 ```         
 cat checkm_results_bbd.txt | awk '$13>15{print $1}' > bbd_topbins.txt

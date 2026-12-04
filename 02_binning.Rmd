@@ -1,6 +1,6 @@
 ---
 title: "BBD Metagenome: Binning"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output:
   github_document:
